@@ -1,0 +1,842 @@
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #0d0d0d;
+  --dark: #1a1a1a;
+  --gray-dark: #333;
+  --gray: #666;
+  --gray-light: #999;
+  --gray-bg: #f5f5f5;
+  --white: #fff;
+  --accent: #1a5ca7;
+  --accent-light: #2a7bd6;
+  --font-ja: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-en: 'Inter', sans-serif;
+  --section-pad: clamp(80px, 10vw, 160px);
+  --container: 1200px;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-ja);
+  color: var(--dark);
+  background: var(--white);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 60px);
+}
+
+/* ============================================
+   FADE-IN ANIMATION
+   ============================================ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.fade-in-delay-1 { transition-delay: 0.15s; }
+.fade-in-delay-2 { transition-delay: 0.3s; }
+.fade-in-delay-3 { transition-delay: 0.45s; }
+.fade-in-delay-4 { transition-delay: 0.6s; }
+
+/* ============================================
+   SECTION LABEL (英字ラベル plays風)
+   ============================================ */
+.section-label {
+  font-family: var(--font-en);
+  font-size: clamp(11px, 1.2vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  margin-bottom: 16px;
+}
+.section-label--white { color: rgba(255,255,255,0.5); }
+
+.section-heading {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  margin-bottom: 32px;
+}
+
+/* ============================================
+   NAV
+   ============================================ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 0 clamp(20px, 3vw, 48px);
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+.nav--scrolled {
+  background: rgba(255,255,255,0.97);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+}
+.nav__logo { display: flex; align-items: center; position: relative; height: 36px; }
+.nav__logo-img {
+  height: 36px;
+  width: auto;
+  transition: opacity 0.4s ease;
+}
+.nav__logo-img--white { opacity: 1; }
+.nav__logo-img--dark { opacity: 0; }
+.nav--scrolled .nav__logo-img--white { opacity: 0; }
+.nav--scrolled .nav__logo-img--dark { opacity: 1; }
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 36px);
+}
+.nav__link {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.85);
+  transition: color 0.3s;
+  white-space: nowrap;
+}
+.nav--scrolled .nav__link { color: var(--dark); }
+.nav__link:hover { opacity: 0.6; }
+
+.nav__cta {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 10px 24px;
+  border: 1px solid rgba(255,255,255,0.6);
+  color: var(--white);
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+.nav--scrolled .nav__cta {
+  border-color: var(--black);
+  color: var(--black);
+}
+.nav__cta:hover {
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
+}
+
+/* Mobile nav */
+.nav__hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  z-index: 1001;
+}
+.nav__hamburger span {
+  width: 24px; height: 2px;
+  background: var(--white);
+  transition: all 0.3s;
+}
+.nav--scrolled .nav__hamburger span { background: var(--black); }
+
+@media (max-width: 900px) {
+  .nav__hamburger { display: flex; }
+  .nav__links {
+    position: fixed;
+    top: 0; right: -100%;
+    width: 80%; height: 100vh;
+    background: var(--black);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    transition: right 0.4s ease;
+  }
+  .nav__links.open { right: 0; }
+  .nav__links .nav__link { color: var(--white); font-size: 16px; }
+  .nav__links .nav__cta { color: var(--white); border-color: var(--white); }
+}
+
+/* ============================================
+   01. HERO — ダーク背景のみ（写真なし）
+   ============================================ */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--black);
+}
+.hero__content {
+  position: relative;
+  z-index: 2;
+  padding: 0 clamp(32px, 6vw, 100px);
+  max-width: 900px;
+}
+.hero__en {
+  font-family: var(--font-en);
+  font-size: clamp(48px, 8vw, 100px);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin-bottom: 28px;
+}
+.hero__ja {
+  font-size: clamp(15px, 1.8vw, 20px);
+  font-weight: 300;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.25em;
+}
+.hero__scroll {
+  position: absolute;
+  bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-en);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hero__scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* decorative accent line */
+.hero__accent {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+}
+
+/* ============================================
+   02. NEWS BAR
+   ============================================ */
+.news-bar {
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+}
+.news-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+}
+.news-bar__date {
+  font-family: var(--font-en);
+  font-weight: 500;
+  color: var(--gray-light);
+  white-space: nowrap;
+}
+
+/* ============================================
+   03. MISSION / VISION
+   ============================================ */
+.mission {
+  padding: var(--section-pad) 0;
+  background: var(--white);
+}
+.mission__block {
+  max-width: 740px;
+  margin-left: auto;
+}
+.mission__item { margin-bottom: 64px; }
+.mission__item:last-child { margin-bottom: 0; }
+.mission__tag {
+  font-family: var(--font-en);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.mission__title {
+  font-size: clamp(24px, 3.5vw, 36px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  margin-bottom: 20px;
+}
+.mission__body {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 2.2;
+  color: var(--gray);
+}
+
+/* ============================================
+   04. SANEN HOTEL (Dark Section)
+   ============================================ */
+.sanen {
+  padding: var(--section-pad) 0;
+  background: var(--black);
+  color: var(--white);
+  overflow: hidden;
+}
+.sanen__logo {
+  width: clamp(80px, 10vw, 120px);
+  margin-bottom: 40px;
+  filter: invert(1);
+}
+.sanen__heading {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+.sanen__sub {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 2;
+  color: rgba(255,255,255,0.65);
+  max-width: 640px;
+  margin-bottom: 56px;
+}
+.sanen__locations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+.sanen__card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.sanen__card:hover { border-color: rgba(255,255,255,0.2); }
+.sanen__card-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+.sanen__card-body { padding: 28px 24px; }
+.sanen__card-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.sanen__card-name span {
+  font-family: var(--font-en);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.4);
+  display: block;
+  margin-top: 4px;
+}
+.sanen__card-detail {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.8;
+}
+.sanen__stat {
+  margin-top: 56px;
+  display: flex;
+  gap: clamp(32px, 5vw, 80px);
+  flex-wrap: wrap;
+}
+.sanen__stat-number {
+  font-family: var(--font-en);
+  font-size: clamp(48px, 6vw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+}
+.sanen__stat-number span {
+  font-size: 0.4em;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+}
+.sanen__stat-label {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 8px;
+}
+
+/* ============================================
+   05. RYOKAN (旅館業) — 7物件タブ切替
+   ============================================ */
+.ryokan {
+  padding: var(--section-pad) 0;
+  background: var(--gray-bg);
+}
+.ryokan__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(40px, 5vw, 80px);
+  align-items: start;
+}
+.ryokan__body {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 2.2;
+  color: var(--gray);
+  margin-bottom: 32px;
+}
+.ryokan__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ryokan__tab {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 20px;
+  border: 1px solid #ccc;
+  background: var(--white);
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.25s;
+}
+.ryokan__tab:hover {
+  border-color: var(--dark);
+}
+.ryokan__tab.active {
+  background: var(--dark);
+  color: var(--white);
+  border-color: var(--dark);
+}
+.ryokan__image-side {
+  position: relative;
+}
+.ryokan__image-wrapper {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #e0e0e0;
+}
+.ryokan__image-wrapper a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ryokan__image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.ryokan__image-wrapper img:hover {
+  transform: scale(1.02);
+}
+.ryokan__property-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 16px;
+  letter-spacing: 0.04em;
+}
+.ryokan__note {
+  font-size: 12px;
+  color: var(--gray-light);
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .ryokan__grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================
+   06. REAL ESTATE (不動産)
+   ============================================ */
+.realestate {
+  padding: var(--section-pad) 0;
+  background: var(--white);
+}
+.realestate__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 48px;
+}
+.realestate__card {
+  padding: 48px 40px;
+  border: 1px solid #e8e8e8;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.realestate__card:hover {
+  border-color: var(--dark);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+}
+.realestate__card-icon {
+  font-family: var(--font-en);
+  font-size: 48px;
+  font-weight: 700;
+  color: #e0e0e0;
+  margin-bottom: 24px;
+}
+.realestate__card-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+}
+.realestate__card-body {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 2;
+  color: var(--gray);
+}
+@media (max-width: 768px) {
+  .realestate__grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================
+   07. CONSULTING
+   ============================================ */
+.consulting {
+  padding: var(--section-pad) 0;
+  background: var(--dark);
+  color: var(--white);
+}
+.consulting__flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin-top: 56px;
+}
+.consulting__step {
+  background: rgba(255,255,255,0.03);
+  padding: 40px 28px;
+  text-align: center;
+  position: relative;
+}
+.consulting__step-num {
+  font-family: var(--font-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--accent-light);
+  margin-bottom: 16px;
+}
+.consulting__step-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+.consulting__step-body {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: rgba(255,255,255,0.5);
+}
+.consulting__step::after {
+  content: '';
+  position: absolute;
+  right: -8px; top: 50%;
+  width: 14px; height: 14px;
+  border-right: 2px solid rgba(255,255,255,0.15);
+  border-top: 2px solid rgba(255,255,255,0.15);
+  transform: translateY(-50%) rotate(45deg);
+}
+.consulting__step:last-child::after { display: none; }
+@media (max-width: 768px) {
+  .consulting__flow { grid-template-columns: 1fr; }
+  .consulting__step::after {
+    right: 50%; top: auto; bottom: -8px;
+    transform: translateX(50%) rotate(135deg);
+  }
+}
+
+/* ============================================
+   08. RESULTS
+   ============================================ */
+.results {
+  padding: var(--section-pad) 0;
+  background: var(--white);
+}
+.results__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  margin-top: 56px;
+  text-align: center;
+}
+.results__number {
+  font-family: var(--font-en);
+  font-size: clamp(56px, 7vw, 80px);
+  font-weight: 700;
+  color: var(--black);
+  line-height: 1;
+}
+.results__number span {
+  font-size: 0.35em;
+  font-weight: 400;
+  color: var(--gray-light);
+}
+.results__label {
+  font-size: 14px;
+  color: var(--gray);
+  margin-top: 12px;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 768px) {
+  .results__grid { grid-template-columns: 1fr; gap: 40px; }
+}
+
+/* ============================================
+   09. CEO MESSAGE
+   ============================================ */
+.ceo {
+  padding: var(--section-pad) 0;
+  background: var(--gray-bg);
+}
+.ceo__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: clamp(40px, 6vw, 100px);
+  align-items: start;
+}
+.ceo__photo {
+  aspect-ratio: 3/4;
+  background: var(--dark);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: rgba(255,255,255,0.3);
+  font-size: 13px;
+  padding-bottom: 24px;
+}
+.ceo__name {
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.ceo__name-en {
+  font-family: var(--font-en);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--gray-light);
+  margin-bottom: 32px;
+}
+.ceo__career {
+  font-size: 14px;
+  line-height: 2.2;
+  color: var(--gray);
+  margin-bottom: 32px;
+}
+.ceo__career dt {
+  font-weight: 500;
+  color: var(--dark);
+  float: left;
+  margin-right: 16px;
+  font-family: var(--font-en);
+  font-size: 13px;
+  min-width: 90px;
+}
+.ceo__career dd { margin-bottom: 8px; overflow: hidden; }
+.ceo__message {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 2.2;
+  color: var(--gray);
+  border-top: 1px solid #ddd;
+  padding-top: 32px;
+}
+@media (max-width: 768px) {
+  .ceo__grid { grid-template-columns: 1fr; }
+  .ceo__photo { aspect-ratio: 16/9; max-height: 300px; }
+}
+
+/* ============================================
+   10. COMPANY
+   ============================================ */
+.company {
+  padding: var(--section-pad) 0;
+  background: var(--white);
+}
+.company__table { max-width: 800px; margin-top: 48px; }
+.company__row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  border-bottom: 1px solid #eee;
+  padding: 20px 0;
+}
+.company__row-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dark);
+  letter-spacing: 0.04em;
+}
+.company__row-value {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--gray);
+  line-height: 1.8;
+}
+@media (max-width: 600px) {
+  .company__row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+/* ============================================
+   11. CONTACT
+   ============================================ */
+.contact {
+  padding: var(--section-pad) 0;
+  background: var(--black);
+  color: var(--white);
+}
+.contact__inner {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.contact__heading {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 20px;
+}
+.contact__sub {
+  font-size: 15px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.55);
+  line-height: 2;
+  margin-bottom: 48px;
+}
+.contact__tel {
+  font-family: var(--font-en);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+.contact__tel a { color: var(--white); }
+.contact__tel-note {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 40px;
+}
+.contact__form {
+  display: grid;
+  gap: 20px;
+  text-align: left;
+}
+.contact__field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+  color: rgba(255,255,255,0.7);
+}
+.contact__field input,
+.contact__field textarea,
+.contact__field select {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-family: var(--font-ja);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.3s;
+  border-radius: 0;
+  -webkit-appearance: none;
+}
+.contact__field input:focus,
+.contact__field textarea:focus,
+.contact__field select:focus {
+  border-color: rgba(255,255,255,0.4);
+}
+.contact__field textarea { resize: vertical; min-height: 140px; }
+.contact__field select option { background: var(--dark); }
+.contact__submit {
+  display: inline-block;
+  padding: 16px 64px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  background: var(--white);
+  color: var(--black);
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.3s;
+  margin-top: 8px;
+  justify-self: center;
+  font-family: var(--font-ja);
+}
+.contact__submit:hover { opacity: 0.8; }
+
+/* ============================================
+   12. FOOTER
+   ============================================ */
+.footer {
+  padding: 60px 0 32px;
+  background: #111;
+  color: rgba(255,255,255,0.5);
+}
+.footer__inner {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 60px;
+}
+.footer__logo { height: 28px; width: auto; margin-bottom: 16px; }
+.footer__info { font-size: 12px; line-height: 2; }
+.footer__nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.footer__nav a {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  transition: color 0.3s;
+}
+.footer__nav a:hover { color: var(--white); }
+.footer__bottom {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-family: var(--font-en);
+  letter-spacing: 0.05em;
+}
+@media (max-width: 768px) {
+  .footer__inner { grid-template-columns: 1fr; gap: 40px; }
+  .footer__nav { grid-template-columns: repeat(2, 1fr); }
+  .footer__bottom { flex-direction: column; gap: 8px; }
+}
